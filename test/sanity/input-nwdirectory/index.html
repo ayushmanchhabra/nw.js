@@ -1,0 +1,26 @@
+<!doctype html> <!-- Standards mode, so the input and label behave as the test expects. -->
+<html>
+  <head>
+    <!-- Names the window; the test locates everything by element id, not title. -->
+    <title>input-nwdirectory</title>
+  </head>
+  <body>
+    <!-- nwdirectory turns this file input into a folder picker, the case that crashed NW.js 0.117+ (nwjs/nw.js#8393). -->
+    <input type="file" id="folder" nwdirectory />
+    <!-- WebDriver cannot click a file input, but clicking its label opens the picker. -->
+    <label for="folder" id="choose">Choose a folder</label>
+    <!-- The test reads the picked folder's name out of this element. -->
+    <p id="result"></p>
+    <script>
+      // Hold the folder input so its selection can be read when it changes.
+      const input = document.getElementById("folder");
+      // Fired once the portal answers the dialog; a crashing build never reaches this.
+      input.addEventListener("change", () => {
+        // nwdirectory yields the folder itself as the single entry, so join names to show which folder came back.
+        document.getElementById("result").textContent = [...input.files]
+          .map((file) => file.name)
+          .join(",");
+      });
+    </script>
+  </body>
+</html>
